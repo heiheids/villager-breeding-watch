@@ -6,9 +6,9 @@
 
 **看懂村民为什么生、为什么不生。**
 
-Minecraft **26.4** · Fabric · 中英双语
+Minecraft **26.4** · Fabric + NeoForge 双加载器 · 中英双语
 
-作者：[黑山大叔](https://space.bilibili.com/19428259)
+作者：[黑山大叔](https://space.bilibili.com/19428259) ｜ [GitHub](https://github.com/heiheids)
 
 </div>
 
