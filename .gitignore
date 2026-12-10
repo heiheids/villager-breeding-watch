@@ -37,3 +37,7 @@ logs/
 # ---- Local toolchains (huge, never commit) ----
 tools/jdk*/
 jdk*/
+# ---- Local scratch ----
+_*.txt
+工程备份/
+build/pkg/

@@ -1,7 +1,7 @@
 # 村民繁殖观测（Villager Breeding Watch）· 使用说明
 
 ## 一、这是什么
-一个 Minecraft Java 版 26.3 的 Fabric 模组，用来回答一个问题：
+一个 Minecraft Java 版 26.4 的 Fabric 模组，用来回答一个问题：
 **这些村民为什么生 / 为什么不生？**
 
 它做四件事：
@@ -18,14 +18,14 @@
 
 ## 二、版本与依赖
 
-模组有**两个加载器版本**，功能一致、版本号统一为 **1.1.1**，按你用的加载器选一个装：
+模组有**两个加载器版本**，功能一致、版本号统一为 **1.1.2**，按你用的加载器选一个装：
 
 | 文件 | 加载器 | 依赖 |
 |---|---|---|
-| `villager-breeding-watch-fabric-26.3-1.1.1.jar` | Fabric | Fabric Loader 0.19.5+、Fabric API（26.3 任一版本）、Java 25 |
-| `villager-breeding-watch-neoforge-26.3-1.1.1.jar` | NeoForge | NeoForge 26.3.0.67+（26.3.0.86 实测）、Java 25 |
+| `villager-breeding-watch-fabric-26.4-1.1.2.jar` | Fabric | Fabric Loader 0.20.1+、Fabric API（26.4 任一版本）、Java 25 |
+| `villager-breeding-watch-neoforge-26.4-1.1.2.jar` | NeoForge | NeoForge 26.4.0.0-beta+（26.4.0.0-beta 实测）、Java 25 |
 
-- Minecraft：26.3（客户端与服务端都要装；单人游戏自动满足）
+- Minecraft：26.4（客户端与服务端都要装；单人游戏自动满足）
 - Java：25（26.x 的运行时要求，启动器自动满足）
 - 模组 id：`villagerbreedingwatch`（两个版本相同，**不能同时装**）
 - 两个版本的配置文件、统计数据格式完全一致，换加载器后老存档可继续沿用
@@ -36,15 +36,15 @@
 |---|---|---|
 | 头顶显示 | 原版名字 + **另加一行** `#12 ♥ 可繁殖` | **直接替换**原版名牌为 `#12 ♥ 可繁殖 原版名字` |
 
-原因：NeoForge 26.3 提供 `RenderNameTagEvent`（可替换名牌内容），
+原因：NeoForge 26.4 提供 `RenderNameTagEvent`（可替换名牌内容），
 Fabric 侧**没有**等价钩子（已逐个扫描全部 fabric-api jar 确认），
 只能用 `Gizmos.billboardTextOverMob` 额外画一行。这是引擎能力差异，不是实现取舍。
 
 
 ## 三、安装
 1. 按加载器选对应的 jar，放进实例的 `mods\` 目录：
-   - Fabric：`villager-breeding-watch-fabric-26.3-1.1.1.jar`
-   - NeoForge：`villager-breeding-watch-neoforge-26.3-1.1.1.jar`
+   - Fabric：`villager-breeding-watch-fabric-26.4-1.1.2.jar`
+   - NeoForge：`villager-breeding-watch-neoforge-26.4-1.1.2.jar`
 2. 启动游戏，进入任意世界。首次运行会生成：
    - `config\villagerbreedingwatch\lang\zh_cn.json` 与 `en_us.json`（可自行编辑）
    - `config\villagerbreedingwatch\client.json`（客户端设置）
@@ -191,13 +191,13 @@ Fabric 侧**没有**等价钩子（已逐个扫描全部 fabric-api jar 确认�
 
 
 ## 十、本包内容
-- `villager-breeding-watch-fabric-26.3-1.1.1.jar`：Fabric 版（已装进 `26.3-Fabric000`）
-- `villager-breeding-watch-neoforge-26.3-1.1.1.jar`：NeoForge 版（已装进 `26.3-NeoForge086`）
+- `villager-breeding-watch-fabric-26.4-1.1.2.jar`：Fabric 版（已装进 `26.4-Fabric000`）
+- `villager-breeding-watch-neoforge-26.4-1.1.2.jar`：NeoForge 版（已装进 `26.4-NeoForge086`）
 - `使用说明.txt`：本文件
 - `技术说明.txt`：程序结构、关键 API 事实、数据格式、构建方式、双加载器差异
 - `村民生育管理器-经验与踩坑.txt`：开发过程中值得记录的经验与踩坑（含事故复盘与双版本移植记录）
 - `源码\`：Fabric 版完整工程
-- `源码-NeoForge26.3\`：NeoForge 版完整工程（与 Fabric 版共用 17 个文件，仅加载器层不同）
+- `源码-NeoForge26.4\`：NeoForge 版完整工程（与 Fabric 版共用 17 个文件，仅加载器层不同）
   - 构建：`powershell -ExecutionPolicy Bypass -File tools\build.ps1`
   - 产物自检：`powershell -ExecutionPolicy Bypass -File tools\check-jar.ps1`
   - 源码防回归：`powershell -ExecutionPolicy Bypass -File tools\check-source.ps1`
@@ -206,7 +206,7 @@ Fabric 侧**没有**等价钩子（已逐个扫描全部 fabric-api jar 确认�
   （构建脚本会固定 JDK 25 与工程内的 GRADLE_USER_HOME，可离线构建）
 
 
-## 附：1.1.1 改了什么
+## 附：1.1.2 改了什么
 
 1. 新增设置项「右键打开详情」。关闭后右键完全交还原版，不弹详情页、交易界面也不加按钮。
 2. 总开关改为**真正的总闸**。以前它只控制默认显示路径——只要「常开」开着，

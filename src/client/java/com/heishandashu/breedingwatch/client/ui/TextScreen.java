@@ -46,8 +46,8 @@ public abstract class TextScreen extends Screen {
     protected abstract List<Line> buildLines();
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
 
         this.lines = buildLines();
         int top = 44;

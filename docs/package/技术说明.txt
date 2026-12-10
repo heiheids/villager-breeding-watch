@@ -1,0 +1,109 @@
+================================================================
+村民繁殖观测 / Villager Breeding Watch —— 技术说明
+Version : ${VERSION}      Target : Minecraft 26.4 (Fabric + NeoForge)
+Author  : 黑山大叔 (https://space.bilibili.com/19428259)
+GitHub  : https://github.com/heiheids
+================================================================
+
+一、工程结构 / Module layout
+----------------------------------------------------------------
+根工程 = Fabric 分支（单 build.gradle，Loom 1.19.7，Gradle 9.8.1）
+neoforge/ = NeoForge 分支（ModDevGradle 2.0.148，独立 Gradle 工程）
+
+源码只有一份，靠 Gradle 源集共享：
+
+  src/main/java    公共侧：入口、网络、服务端采集与评估、语言、JSON
+  src/client/java  客户端侧：界面、渲染、按键、缓存
+  neoforge/src/main/java  只放 9 个加载器胶水文件（见下）
+
+neoforge/build.gradle 里：
+
+  sourceSets.shared  <- ../src/main/java + ../src/client/java，排除胶水清单
+  sourceSets.main    <- neoforge/src/main/java（胶水，覆盖同名类）
+  shared.compileClasspath += configurations.compileClasspath
+  compileJava.dependsOn compileSharedJava
+  jar { from sourceSets.shared.output }
+
+共享 / 胶水边界：
+
+  共享层  ModInfo（MOD_ID、作者、日志）、NetHub（收发槽位 + 收包兜底）、
+          Payloads（三个包的类型，codec 不放这里）
+  胶水    VbwMod、net/VbwNetworking、server/ServerHooks、client/VbwClient、
+          client/HUD、client/NameTags、client/BedLines、client/MerchantHook
+
+为什么 codec 不能共享：Fabric 的 PayloadTypeRegistry 收
+StreamCodec<ByteBuf,T>，NeoForge 的 PayloadRegistrar 要
+StreamCodec<? super RegistryFriendlyByteBuf,T>，一份写法编不过另一份。
+
+二、26.4 的 API 事实（照 jar 核对，不是记忆）
+----------------------------------------------------------------
+1. 界面渲染
+   Screen#extractRenderState(GuiGraphicsExtractor)
+   —— 26.4 去掉了 mouseX / mouseY / partialTick 三个参数，
+      鼠标坐标改从提取器取：g.mouseX() / g.mouseY()。
+
+2. HUD
+   Fabric : HudElement#extractRenderState(GuiGraphicsExtractor)
+            每帧插值改由 HudElement#update(DeltaTracker) 承载（默认空实现）
+            挂载仍走 HudElementRegistry.addLast(Identifier, HudElement)
+   NeoForge: RegisterGuiLayersEvent 的图层回调同样是
+            render(GuiGraphicsExtractor)，不再带 DeltaTracker。
+
+3. 构建坐标（本机实测可用）
+   Fabric   : minecraft 26.4 / loader 0.20.1 / fabric-api 0.169.2+26.4
+              loom 1.19.7（1.18.4 解析 LWJGL 3.4.3-mojang-2.15.0 会抛
+              NumberFormatException）/ Gradle 9.8.1（1.19.7 要求 ≥9.8.0）
+   NeoForge : neoforge 26.4.0.0-beta / moddev 2.0.148 / Java 25
+
+三、数据流 / Data flow
+----------------------------------------------------------------
+客户端 --Cmd(prefs/detail/stats)--> 服务端 WatchServer
+   · 按玩家偏好（半径、间隔、开关）周期性扫描村民
+   · Eval 逐条判定（床、食物、年龄、繁殖冷却、拥挤、生物群系……）
+   · StatsStore 记录出生/失败/死亡与 UUID→稳定编号
+服务端 --Sync(快照JSON)--> 客户端 ClientData（合并而非替换、支持分包重组）
+服务端 --Ui(指令JSON)--> 客户端（打开详情 / 记录交易界面村民 / 要求重发开关）
+
+时间与节拍：一律用单调 tick 计数，不用世界时钟——下界/末地的
+has_fixed_time 会让维度时钟恒为 0，那类 bug 只在特定维度出现。
+
+四、多语言 / i18n
+----------------------------------------------------------------
+  vbw_lang/{zh_cn,en_us}.json    自绘界面文案（键集两边必须一致）
+  assets/villagerbreedingwatch/lang/*.json  原版界面读的按键绑定文案
+  运行期把它们释放到 config/villagerbreedingwatch/lang/，可手改；
+  删除后自动重建。语言默认跟随游戏，可在设置里手动锁定。
+
+五、验证方法 / How this was verified
+----------------------------------------------------------------
+静态：
+  · Fabric  : gradlew build（Loom 1.19.7 + JDK 25）
+  · NeoForge: gradlew build（ModDevGradle，shared 源集）
+  · jar_check.py 检查元数据 / 入口点 / 语言键 / loaderVersion
+
+真机（本机 26.4 实例，脚本 tools/launch-test.ps1 直接按版本 JSON 拼命令行）：
+  · 两个加载器都能进主菜单，日志出现
+    "[VBW] 村民繁殖观测已加载（公共侧，…）"
+  · 进入存档后日志出现
+    "[VBW] 扫描=N 名村民（… 玩家维度=minecraft:overworld）"
+    → 说明 网络握手 / 偏好下发 / 周期扫描 三条链路都通
+  · 日志里没有来自本模组的异常
+
+未做的验证（如实标注）：
+  · 没有对"界面像素是否画在正确位置"做截图级比对；
+  · 没有在本机做专用服务端（dedicated server）启动测试。
+
+六、构建与打包 / Building
+----------------------------------------------------------------
+  Fabric   : build.bat / tools\build.ps1（JDK 25 + 工程内 GRADLE_USER_HOME）
+  NeoForge : cd neoforge && gradlew build
+  一键打包 : tools\package.ps1  → 工程备份\villager-breeding-watch-*-${VERSION}.zip
+
+  产物命名规则：模组名-加载器-游戏版本-版本号.jar
+
+七、已知约束 / Known constraints
+----------------------------------------------------------------
+  · 射线与名牌共用 Gizmos 保留式绘制，每帧只提交一次，不叠历史实例。
+  · 同一张床被谁占用由服务端扫描推定，跨维度不混算。
+  · 客户端未装模组时服务器仍会工作，但玩家看不到任何东西。
+================================================================

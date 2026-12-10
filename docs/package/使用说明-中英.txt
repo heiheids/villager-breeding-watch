@@ -1,0 +1,105 @@
+================================================================
+村民繁殖观测 / Villager Breeding Watch
+版本 / Version : ${VERSION}
+适用 / Targets : Minecraft 26.4 (Fabric + NeoForge)
+作者 / Author  : 黑山大叔
+主页 / Homepage: https://space.bilibili.com/19428259
+GitHub         : https://github.com/heiheids
+================================================================
+
+一、这个模组是做什么的 / What it does
+----------------------------------------------------------------
+【中文】
+村民"生不出来"通常有十几种原因，游戏本身不告诉你。本模组把每个村民的
+繁殖条件拆开逐条判定，并直接在游戏里显示结果：
+
+  · 头顶稳定编号 + 当前状态（能生 / 差什么）
+  · 村民到床的彩色射线（谁占了哪张床，一眼可见）
+  · 右键村民打开详情：逐条列出满足与不满足的条件
+  · 全图统计：出生次数、失败次数、失败原因排行、村民明细
+  · 中英文界面，默认跟随游戏语言，也可在设置里手动锁定
+
+【English】
+Villagers that "just won't breed" have a dozen possible reasons and the
+game tells you none of them. This mod evaluates every breeding condition
+per villager and shows the result in-game:
+
+  · a stable ID + current status above each villager's head
+  · coloured lines from villager to bed (who claimed which bed)
+  · right-click a villager for a per-condition breakdown
+  · statistics screen: births, failures, failure ranking, villager list
+  · bilingual UI (zh_cn / en_us), follows the game language by default
+    and can be locked manually in the settings screen
+
+二、安装 / Installation
+----------------------------------------------------------------
+【中文】
+1. 选对应加载器的 jar：
+     Fabric   -> villager-breeding-watch-fabric-26.4-${VERSION}.jar
+     NeoForge -> villager-breeding-watch-neoforge-26.4-${VERSION}.jar
+2. 放进 .minecraft/mods/（本整合实例是 versions/26.4-Fabric/mods/ 或
+   versions/26.4-NeoForge/mods/）。
+3. 依赖：
+     Fabric   : Fabric Loader 0.20.1+ 、Fabric API 0.169.2+26.4
+     NeoForge : NeoForge 26.4.0.0-beta+
+     Java     : 25
+4. 单人游戏装上即用；服务器装上后客户端也要装（需要收发数据包）。
+
+【English】
+1. Pick the jar for your loader:
+     Fabric   -> villager-breeding-watch-fabric-26.4-${VERSION}.jar
+     NeoForge -> villager-breeding-watch-neoforge-26.4-${VERSION}.jar
+2. Drop it into .minecraft/mods/.
+3. Requirements:
+     Fabric   : Fabric Loader 0.20.1+, Fabric API 0.169.2+26.4
+     NeoForge : NeoForge 26.4.0.0-beta+
+     Java     : 25
+4. Works out of the box in single player. On a server, install it on both
+   the server and the client (it exchanges packets).
+
+三、按键 / Key bindings
+----------------------------------------------------------------
+【中文】（可在 选项 -> 控制 -> 按键绑定 里改）
+  V  设置界面（总开关、半径、刷新间隔、语言、各种显示开关）
+  B  统计界面（总览 / 失败排行 / 村民明细）
+  N  一键总开关
+  鼠标右键村民  打开该村民的繁殖详情
+
+【English】(remappable in Options -> Controls -> Key Binds)
+  V  Settings screen (master switch, radius, interval, language, toggles)
+  B  Statistics screen (overview / failures / villagers)
+  N  Master switch toggle
+  Right-click a villager  Open that villager's detail screen
+
+四、看不到东西？/ Nothing shows up?
+----------------------------------------------------------------
+【中文】
+1. 先按 N 看总开关；设置界面上方会显示当前状态。
+2. 射线与名牌需要 "常开射线 / 常开名牌"，否则只在右键查看详情时出现。
+3. 站得离村民太远（默认 48 格，可调到 112）不会被扫描。
+4. 语言文件在 config/villagerbreedingwatch/lang/ 下，可自行修改后重开游戏；
+   删掉这两个文件会在下次启动时自动重新生成。
+5. 服务器端日志里出现 "[VBW] 扫描=..." 说明服务端在工作；
+   没有这行就是客户端没连上（检查两端是否都装了模组）。
+
+【English】
+1. Press N first: the settings screen shows the master switch state.
+2. Lines and name tags need "always show" toggled on; otherwise they only
+   appear for the villager you right-clicked.
+3. Villagers farther than the radius (48 by default, up to 112) are skipped.
+4. Language files live in config/villagerbreedingwatch/lang/ and can be
+   edited; delete them to regenerate on next launch.
+5. A "[VBW] 扫描=..." (scan) line in the server log means the server side
+   is working; if it is missing, check that both sides have the mod.
+
+五、配置文件 / Config files
+----------------------------------------------------------------
+  config/villagerbreedingwatch/client.json   客户端设置 / client settings
+  config/villagerbreedingwatch/lang/*.json   语言文件 / language files
+  <存档目录>/.villager_breeding_watch.json    统计与编号（存档内）/ stats (in world)
+
+六、许可证 / License
+----------------------------------------------------------------
+  MIT。可自由用于整合包，保留作者信息即可。
+  MIT. Free to use in modpacks; keep the author credits.
+================================================================

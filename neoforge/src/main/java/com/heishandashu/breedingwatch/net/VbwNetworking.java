@@ -1,8 +1,10 @@
 package com.heishandashu.breedingwatch.net;
 
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 import com.heishandashu.breedingwatch.server.WatchServer;
-import java.util.function.Consumer;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -10,7 +12,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * 网络接线（NeoForge 侧）。
+ * 网络接线（NeoForge 胶水层）。
  *
  * <p>与 Fabric 的三处差别：
  * <ol>
@@ -21,35 +23,42 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  *   <li>发送走 {@code PacketDistributor.sendToPlayer(...)}，
  *       且它**不存在 canSend**，对端没装模组时由框架自行处理</li>
  * </ol></p>
+ *
+ * <p>codec 的缓冲区类型必须是 {@code RegistryFriendlyByteBuf}——
+ * 直接搬 Fabric 那份 {@code StreamCodec<ByteBuf, T>} 会编译失败。</p>
  */
 public final class VbwNetworking {
 
-    public static volatile Consumer<String> ON_SYNC;
-    public static volatile Consumer<String> ON_UI;
-
-    /** 客户端发送端（由 {@code VbwClient} 注入）。 */
-    public static volatile ClientSender CLIENT_SENDER;
-
-    /** 发送端实现：把 NeoForge 的写法收在这一处，服务端逻辑保持加载器无关。 */
-    public static final PacketSender SENDER = (player, payload) -> {
-        try {
-            PacketDistributor.sendToPlayer(player, payload);
-        } catch (Throwable t) {
-            // 对端没装模组 / 信道未就绪：让这一轮没有输出，不要在 tick 线程里抛出
-            VbwMod.LOG.debug("[VBW] 发送 {} 失败：{}", payload.type().id(), t.toString());
-        }
-    };
+    static final StreamCodec<RegistryFriendlyByteBuf, Payloads.Sync> SYNC_CODEC =
+            ByteBufCodecs.STRING_UTF8.<RegistryFriendlyByteBuf>mapStream(b -> b)
+                    .map(Payloads.Sync::new, Payloads.Sync::json);
+    static final StreamCodec<RegistryFriendlyByteBuf, Payloads.Ui> UI_CODEC =
+            ByteBufCodecs.STRING_UTF8.<RegistryFriendlyByteBuf>mapStream(b -> b)
+                    .map(Payloads.Ui::new, Payloads.Ui::json);
+    static final StreamCodec<RegistryFriendlyByteBuf, Payloads.Cmd> CMD_CODEC =
+            ByteBufCodecs.STRING_UTF8.<RegistryFriendlyByteBuf>mapStream(b -> b)
+                    .map(Payloads.Cmd::new, Payloads.Cmd::json);
 
     private VbwNetworking() {}
 
     public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
 
-        registrar.playToClient(Payloads.Sync.TYPE, Payloads.Sync.CODEC,
-                (payload, ctx) -> runOnClient(() -> handleSync(payload.json()), ctx));
-        registrar.playToClient(Payloads.Ui.TYPE, Payloads.Ui.CODEC,
-                (payload, ctx) -> runOnClient(() -> handleUi(payload.json()), ctx));
-        registrar.playToServer(Payloads.Cmd.TYPE, Payloads.Cmd.CODEC, (payload, ctx) -> {
+        // 发送端实现：把 NeoForge 的写法收在这一处，服务端逻辑保持加载器无关
+        NetHub.SENDER = (player, payload) -> {
+            try {
+                PacketDistributor.sendToPlayer(player, payload);
+            } catch (Throwable t) {
+                // 对端没装模组 / 信道未就绪：让这一轮没有输出，不要在 tick 线程里抛出
+                ModInfo.LOG.debug("[VBW] 发送 {} 失败：{}", payload.type().id(), t.toString());
+            }
+        };
+
+        registrar.playToClient(Payloads.Sync.TYPE, SYNC_CODEC,
+                (payload, ctx) -> runOnClient(() -> NetHub.handleSync(payload.json()), ctx));
+        registrar.playToClient(Payloads.Ui.TYPE, UI_CODEC,
+                (payload, ctx) -> runOnClient(() -> NetHub.handleUi(payload.json()), ctx));
+        registrar.playToServer(Payloads.Cmd.TYPE, CMD_CODEC, (payload, ctx) -> {
             ServerPlayer sp = ctx.player() instanceof ServerPlayer s ? s : null;
             if (sp == null) {
                 return;
@@ -59,7 +68,7 @@ public final class VbwNetworking {
                 try {
                     WatchServer.onCommand(sp, json);
                 } catch (Throwable t) {
-                    VbwMod.LOG.warn("[VBW] 处理客户端指令失败：{}", t.toString());
+                    ModInfo.LOG.warn("[VBW] 处理客户端指令失败：{}", t.toString());
                 }
             });
         });
@@ -76,26 +85,8 @@ public final class VbwNetworking {
             try {
                 body.run();
             } catch (Throwable t) {
-                VbwMod.LOG.warn("[VBW] 处理 S2C 包失败：{}", t.toString());
+                ModInfo.LOG.warn("[VBW] 处理 S2C 包失败：{}", t.toString());
             }
         });
-    }
-
-    public static void handleSync(String json) {
-        Consumer<String> h = ON_SYNC;
-        if (h == null) {
-            VbwMod.LOG.warn("[VBW] 收到 {} 字节快照但没有接收器，已忽略", json == null ? 0 : json.length());
-            return;
-        }
-        h.accept(json);
-    }
-
-    public static void handleUi(String json) {
-        Consumer<String> h = ON_UI;
-        if (h == null) {
-            VbwMod.LOG.warn("[VBW] 收到界面指令但没有接收器，已忽略");
-            return;
-        }
-        h.accept(json);
     }
 }

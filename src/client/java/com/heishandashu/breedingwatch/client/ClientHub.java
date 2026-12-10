@@ -1,12 +1,12 @@
 package com.heishandashu.breedingwatch.client;
 
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 import com.heishandashu.breedingwatch.client.ui.DetailScreen;
 import com.heishandashu.breedingwatch.i18n.Lang;
 import com.heishandashu.breedingwatch.json.Json;
 import com.heishandashu.breedingwatch.net.ClientSender;
 import com.heishandashu.breedingwatch.net.Payloads;
-import com.heishandashu.breedingwatch.net.VbwNetworking;
+import com.heishandashu.breedingwatch.net.NetHub;
 import com.heishandashu.breedingwatch.view.Views;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -63,19 +63,19 @@ public final class ClientHub {
      */
     public static void sendCmd(String json) {
         try {
-            ClientSender sender = VbwNetworking.CLIENT_SENDER;
+            ClientSender sender = NetHub.CLIENT_SENDER;
             if (sender != null) {
                 sender.sendToServer(new Payloads.Cmd(json));
             }
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 发送指令失败：{}", e.toString());
+            ModInfo.LOG.warn("[VBW] 发送指令失败：{}", e.toString());
         }
     }
 
     public static void pushPrefs() {
         Lang.setDefault(SETTINGS.effectiveLanguage());
         String json = SETTINGS.prefsJson();
-        VbwMod.LOG.info("[VBW] 已发送客户端开关给服务器：{}", json);
+        ModInfo.LOG.info("[VBW] 已发送客户端开关给服务器：{}", json);
         sendCmd(json);
     }
 
@@ -104,7 +104,7 @@ public final class ClientHub {
                 pendingMerchantEid = m.eid();
             }
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 解析界面指令失败：{}", e.toString());
+            ModInfo.LOG.warn("[VBW] 解析界面指令失败：{}", e.toString());
         }
     }
 

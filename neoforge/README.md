@@ -1,6 +1,6 @@
-# NeoForge 26.3 分支
+# NeoForge 26.4 分支
 
-村民繁殖观测的 NeoForge 版本，与仓库根目录的 Fabric 版**功能一致、版本号统一**（1.1.1）。
+村民繁殖观测的 NeoForge 版本，与仓库根目录的 Fabric 版**功能一致、版本号统一**（1.1.2）。
 
 ## 为什么要独立成子工程
 
@@ -35,19 +35,19 @@ powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Offline   # 缓存已�
 powershell -ExecutionPolicy Bypass -File tools/check-jar.ps1
 ```
 
-产物：`build/libs/villager-breeding-watch-neoforge-26.3-1.1.1.jar`
+产物：`build/libs/villager-breeding-watch-neoforge-26.4-1.1.2.jar`
 
 ## 版本坐标
 
 | 项 | 值 |
 |---|---|
-| Minecraft | 26.3 |
-| 编译用 NeoForge | 26.3.0.67-beta（离线缓存里唯一可用的编译件） |
-| 实测运行 | 26.3.0.86 |
+| Minecraft | 26.4 |
+| 编译用 NeoForge | 26.4.0.67-beta（离线缓存里唯一可用的编译件） |
+| 实测运行 | 26.4.0.86 |
 | ModDevGradle | 2.0.148 |
 | JDK | 25 |
 
-`neoforge.mods.toml` 里的依赖下界写的是 `[26.3.0.67-beta,)`，
+`neoforge.mods.toml` 里的依赖下界写的是 `[26.4.0.67-beta,)`，
 所以 0.86 满足；beta 线之间若有 API 漂移，装进实例后需要实测。
 
 ## 与 Fabric 版的唯一功能差异

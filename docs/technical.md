@@ -1,9 +1,9 @@
 # 村民繁殖观测（Villager Breeding Watch）· 技术说明
-适用环境：Minecraft 26.3 · JDK 25 · Gradle 9.7.1
-  Fabric 支：Fabric Loader 0.19.5 · Fabric API 0.162.0+26.3 · Loom 1.18.4
-  NeoForge 支：NeoForge 26.3.0.67-beta（编译）/ 26.3.0.86（实测运行）· ModDevGradle 2.0.148
+适用环境：Minecraft 26.4 · JDK 25 · Gradle 9.7.1
+  Fabric 支：Fabric loader 0.20.1 · Fabric API 0.169.2+26.4 · Loom 1.18.4
+  NeoForge 支：NeoForge 26.4.0.67-beta（编译）/ 26.4.0.86（实测运行）· ModDevGradle 2.0.148
   1.21.1 支：NeoForge 21.1.256 · JDK 21
-统一版本号：1.1.1
+统一版本号：1.1.2
 
 ## 一、设计原则
 1. 模块化，禁止单页面海量代码。一个包一类职责，任何单个文件不承载两件事：
@@ -13,7 +13,7 @@
    公共源码集不 import 任何 `net.minecraft.client.*` 或 `net.fabricmc...api.client.*`
    —— 这条由自检脚本自动校验，防的是"专用服务端加载客户端类直接崩"。
 3. 尽量少第三方依赖：**除 Minecraft / 加载器 / 加载器官方 API 外零额外依赖**。
-   JSON 用游戏自带的 Gson（26.3 的 `com.google.code.gson:gson:2.14.0` 已在运行时列表里）。
+   JSON 用游戏自带的 Gson（26.4 的 `com.google.code.gson:gson:2.14.0` 已在运行时列表里）。
 4. 多语言是一等公民：代码里不写面向用户的整句，全部走 `Lang.t(key)` / `Lang.f(key, args)`。
 5. **加载器差异全部收敛到接口**（本次移植的关键决策）：
    `PacketSender`（服务端发包）、`ClientSender`（客户端发包）、`ConfigDirs`（配置目录）。
@@ -23,27 +23,50 @@
 
 ## 一之二、三分支对照
 
-| 项目 | Fabric 26.3 | NeoForge 26.3 | NeoForge 1.21.1 |
+| 项目 | Fabric 26.4 | NeoForge 26.4 | NeoForge 1.21.1 |
 |---|---|---|---|
-| 工程目录 | `源码\` | `源码-NeoForge26.3\` | `源码-NeoForge1.21.1\` |
-| 产物 | `...-fabric-26.3-1.1.1.jar` | `...-neoforge-26.3-1.1.1.jar` | `...-neoforge-1.21.1-1.1.1.jar` |
+| 工程目录 | `源码\` | `源码-NeoForge26.4\` | `源码-NeoForge1.21.1\` |
+| 产物 | `...-fabric-26.4-1.1.2.jar` | `...-neoforge-26.4-1.1.2.jar` | `...-neoforge-1.21.1-1.1.2.jar` |
 | 包名 | `com.heishandashu` | 同 Fabric | `com.vbw` |
 | 构建插件 | `fabric-loom` 1.18.4 | `moddev` 2.0.148 | `moddev` 2.0.148 |
-| 编译目标 | Fabric API 0.162.0+26.3 | NeoForge 26.3.0.67-beta | NeoForge 21.1.256 |
+| 编译目标 | Fabric API 0.169.2+26.4 | NeoForge 26.4.0.67-beta | NeoForge 21.1.256 |
 | JDK | 25 | 25 | **21** |
 | 源码集 | main + client 分离 | 单一 main | 单一 main |
-| 入口 | `fabric.mod.json` | `@Mod` + `mods.toml` | 同 NeoForge 26.3 |
+| 入口 | `fabric.mod.json` | `@Mod` + `mods.toml` | 同 NeoForge 26.4 |
 | 事件总线 | 单一（Callback） | mod bus + game bus | mod bus + game bus |
 | 界面渲染 | `extractRenderState` | `extractRenderState` | `render`（旧模型） |
-| 世界绘制 | `Gizmos` | `RenderLevelStageEvent` 子类 | 同 NeoForge 26.3 |
+| 世界绘制 | `Gizmos` | `RenderLevelStageEvent` 子类 | 同 NeoForge 26.4 |
 | 头顶名牌 | `Gizmos` 额外一行 | `RenderNameTagEvent.CanRender` | `RenderNameTagEvent`（扁平类） |
 | 食物点 | `DataComponents.VILLAGER_FOOD` | 同左 | `Villager.FOOD_POINTS` |
 | 作息 | 数据包 timeline | 同左 | `Brain#getSchedule()` |
 | 网络 codec | `ByteBuf` | `RegistryFriendlyByteBuf` | `FriendlyByteBuf` |
-| 共用文件数 | 17 / 28 | 17 / 28 | 与 26.3 不共用 |
+| 共用文件数 | 全部共享（shared 源集） | 同上，只保留 9 个胶水文件 | 与 26.4 不共用 |
 
-**修改共享逻辑时的纪律**：改完 Fabric 支必须把对应文件同步到 NeoForge 支（反之亦然），
-否则两个版本会静默分叉。共享清单见 `docs/lessons.md` 第 27 条。
+**共享方式（v1.1.2 起）**：NeoForge 模块不再复制源码，而是用 Gradle 的 `shared` 源集
+直接编译 `src/main/java` + `src/client/java`，把 9 个加载器胶水文件排除掉，
+再由 `neoforge/src/main/java` 提供覆盖实现。所以**改共享逻辑只需要改一处**，
+不存在"改完忘了同步另一支"的分叉风险。
+
+胶水文件清单（只有这 9 个文件允许出现两份）：
+
+```
+VbwMod.java                 加载器入口
+net/VbwNetworking.java      载荷注册 + codec（缓冲区类型两边不同）
+server/ServerHooks.java     事件总线接线
+client/VbwClient.java       客户端入口（按键、接收器）
+client/HUD.java             HUD 挂载（Fabric: HudElementRegistry / NF: RegisterGuiLayersEvent）
+client/NameTags.java        头顶文字
+client/BedLines.java        村民->床 射线
+client/MerchantHook.java    交易界面按钮
+```
+
+加载器无关的中性部件放在共享层，胶水只做接线：
+
+```
+ModInfo.java                 MOD_ID / 作者 / 主页 / GitHub / 日志器
+net/NetHub.java              收发槽位（SENDER / CLIENT_SENDER / ON_SYNC / ON_UI）+ 收包兜底
+net/Payloads.java            三个包的类型（codec 下放到胶水层）
+```
 
 
 ## 二、目录结构
@@ -93,7 +116,7 @@ tools/
 具体某个村民能不能生的判定全在 `Eval`；文案全在语言文件；DTO 全在 `Views`。
 
 
-## 三、26.3 的关键 API 事实（全部读 jar 核对，非记忆）
+## 三、26.4 的关键 API 事实（全部读 jar 核对，非记忆）
 这一类移植最容易"编译不过"或"编译过关但运行没反应"，逐条记下：
 
 1. **渲染模型换成"描述这一帧"**
@@ -113,14 +136,24 @@ tools/
      （已逐个扫描 fabric-api 全部 jar）。所以头顶文字走 `billboardTextOverMob`。
 
 3. **HUD 钩子**
-   - `HudElementRegistry.addLast(Identifier, HudElement)`，回调是
-     `extractRenderState(GuiGraphicsExtractor, DeltaTracker)`；`HudRenderCallback` 早已删除。
+   - `HudElementRegistry.addLast(Identifier, HudElement)`；`HudRenderCallback` 早已删除。
+   - 26.4 把回调从两参压成一参：`extractRenderState(GuiGraphicsExtractor)`。
+     每帧插值改由 `HudElement#update(DeltaTracker)` 承载（默认空实现）。
+   - NeoForge 侧同理：`RegisterGuiLayersEvent` 的图层回调是
+     `render(GuiGraphicsExtractor)`，不再带 `DeltaTracker`。
+
+3b. **界面渲染签名（26.4 与 26.3 的差异，只此一处）**
+   - `Screen#extractRenderState(GuiGraphicsExtractor)` —— **去掉了
+     `mouseX/mouseY/partialTick` 三个参数**。
+   - 鼠标坐标改从提取器取：`g.mouseX()` / `g.mouseY()`。
+   - 26.3 的写法 `extractRenderState(g, mouseX, mouseY, partialTick)` 在 26.4 会报
+     "方法不会覆盖或实现超类型的方法"。
 
 4. **按键**
    - `KeyBindingHelper` -> `KeyMappingHelper`
    - 分类从 String 变成 `KeyMapping.Category`（record，包 Identifier），
      语言键是 `key.category.<命名空间>.<路径>`
-   - 26.3 的输入层跑在 SDL 上（事件里是 SDL 常量，不是 GLFW 的）。
+   - 26.4 的输入层跑在 SDL 上（事件里是 SDL 常量，不是 GLFW 的）。
      本模组只用 `KeyMapping.consumeClick()`，不直接比常量，天然规避这个坑。
 
 5. **网络**
@@ -133,11 +166,11 @@ tools/
      （不是 `playS2C()` / `playC2S()`）
    - 发送前用 `canSend(type)` 兜底，对端没装模组时降级而不是抛异常
 
-6. **村民繁殖的事实（26.3 与 1.21.1 的差异已核对）**
+6. **村民繁殖的事实（26.4 与 1.21.1 的差异已核对）**
    - `Villager#canBreed()`：`foodLevel + countFoodPointsInInventory() >= 12`
      且 `!isSleeping()` 且 `getAge() == 0`
    - **食物点来源换了**：1.21.1 是静态表 `Villager.FOOD_POINTS`；
-     26.3 改成数据组件 `DataComponents.VILLAGER_FOOD -> VillagerFood.nutrition()`，
+     26.4 改成数据组件 `DataComponents.VILLAGER_FOOD -> VillagerFood.nutrition()`，
      按 `count()` 累加。这是最容易照抄错的一处。
    - `foodLevel` 仍是 private int，没有访问器 —— 只能反射读；失败时显示"未知"而不是编数字。
    - `VillagerMakeLove`：跑满 350 刻，出生在 `开始 + 275 + rand(50)`，
@@ -148,9 +181,9 @@ tools/
    - 作息**搬到了数据包**：`data/minecraft/timeline/villager_schedule.json`，
      关键帧 10 IDLE / 2000 WORK / 9000 MEET / 11000 IDLE / 12000 REST。
      读取方式：`level.environmentAttributes().getValue(EnvironmentAttributes.VILLAGER_ACTIVITY, pos)`。
-     因为 26.3 没有 `Brain#getSchedule()`，本模组保留一份只读的分段快照用于算"还有多久到空闲期"，
+     因为 26.4 没有 `Brain#getSchedule()`，本模组保留一份只读的分段快照用于算"还有多久到空闲期"，
      数据包被改过时这个数字会不准（不影响其余判定）。
-   - `Level#getGameTime()` 在 26.3 不再公开，改用 `Level#getDefaultClockTime()`。
+   - `Level#getGameTime()` 在 26.4 不再公开，改用 `Level#getDefaultClockTime()`。
 
 
 ## 四、数据流
@@ -277,7 +310,7 @@ powershell -ExecutionPolicy Bypass -File 源码\tools\diag-log.ps1         # 日
   的顺序报第一个缺口
 
 - 构建脚本把 `GRADLE_USER_HOME` 指向 `源码\.gradle-home`，
-  工程外不产生任何缓存；里面已预置 26.3 的 Loom 缓存（约 2.5 GB，可离线）。
+  工程外不产生任何缓存；里面已预置 26.4 的 Loom 缓存（约 2.5 GB，可离线）。
 - 注意：`gradle.properties` 必须是纯 ASCII（Gradle 按 ISO-8859-1 读），
   写中文注释会变成乱码并可能污染路径参数。
 - 注意：`tools\*.ps1` 必须存成 **UTF-8 with BOM**，

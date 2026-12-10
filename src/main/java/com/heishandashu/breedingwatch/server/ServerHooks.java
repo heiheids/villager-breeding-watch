@@ -1,6 +1,6 @@
 package com.heishandashu.breedingwatch.server;
 
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 import com.heishandashu.breedingwatch.net.Payloads;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -63,7 +63,7 @@ public final class ServerHooks {
                         : "{\"c\":\"detail\",\"eid\":" + v.getId() + "}";
                 sendUi(sp, ui);
             } catch (Throwable t) {
-                VbwMod.LOG.warn("[VBW] 右键村民处理失败：{}", t.toString());
+                ModInfo.LOG.warn("[VBW] 右键村民处理失败：{}", t.toString());
             }
             return InteractionResult.PASS;
         });
@@ -72,6 +72,6 @@ public final class ServerHooks {
     }
 
     private static void sendUi(ServerPlayer sp, String json) {
-        com.heishandashu.breedingwatch.net.VbwNetworking.SENDER.send(sp, new Payloads.Ui(json));
+        com.heishandashu.breedingwatch.net.NetHub.SENDER.send(sp, new Payloads.Ui(json));
     }
 }

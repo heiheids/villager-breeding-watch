@@ -1,7 +1,12 @@
 # 村民繁殖管理器 · 经验与踩坑记录
-适用环境：Minecraft 26.3 · Fabric Loader 0.19.5 · Fabric API 0.162.0/0.163.0
-          Loom 1.18.4 · Gradle 9.7.1 · JDK 25 · Windows
-来源：把一份 1.21.1 NeoForge 工程（村民繁殖观测 1.0.0）整体迁移到 26.3 Fabric 的全过程。
+适用环境：Minecraft 26.4 · Fabric Loader 0.20.1 · Fabric API 0.169.2+26.4
+          Loom 1.19.7 · Gradle 9.8.1 · JDK 25 · Windows
+          NeoForge 26.4.0.0-beta · ModDevGradle 2.0.148
+来源：① 把一份 1.21.1 NeoForge 工程（村民繁殖观测 1.0.0）整体迁移到 26.3 Fabric；
+      ② 再从 26.3 适配到 26.4（Fabric + NeoForge 双端）。
+
+> **26.3 → 26.4 只改了三处签名**（见第六节），业务逻辑零改动。
+> 本文其余部分记录的 26.3 结论在 26.4 上已经真机复验，仍然成立。
 
 写给下一个接手的人 / 智能体：下面每一条都是这次真实撞到的，按"能不能自己查出来"排序，
 越靠前越容易浪费时间。结论都标注了依据。
@@ -539,3 +544,73 @@ java tools/MasterSwitchTest.java
 30. **下界/末地的扫描行为未实机验证。** 0.2 的修复是按"读 jar 内维度 json + 时钟语义"
     推导的（维度时钟恒 0 → 改用 tick 计数），逻辑上已闭环，
     但没有真的在下界待一段时间看日志确认。复测清单里建议加上这一项。
+
+## 六、26.3 → 26.4：全部差异就三处签名（2026-12-10 实测）
+
+### 6.1 三处签名变化
+
+| 位置 | 26.3 写法 | 26.4 写法 |
+|---|---|---|
+| Fabric `Screen` | `extractRenderState(g, mouseX, mouseY, partialTick)` | `extractRenderState(g)` |
+| Fabric `HudElement` | `extractRenderState(g, DeltaTracker)` | `extractRenderState(g)` + `update(DeltaTracker)` |
+| NeoForge `RegisterGuiLayersEvent` 图层 | `render(g, DeltaTracker)` | `render(g)` |
+
+鼠标坐标不再走参数，改成 `g.mouseX()` / `g.mouseY()`。
+
+### 6.2 报错长什么样（照着这个反查最快）
+
+```
+错误: HUD不是抽象的, 并且未覆盖HudElement中的抽象方法extractRenderState(GuiGraphicsExtractor)
+错误: 无法将类 Screen中的方法 extractRenderState应用到给定类型
+    需要: GuiGraphicsExtractor
+    找到:    GuiGraphicsExtractor,int,int,float
+```
+
+看到"需要 1 个参数、找到 4 个参数"就是这一条，别去猜别的原因。
+
+### 6.3 构建链的两条硬约束（26.3 的坐标直接用会失败）
+
+1. **Loom 1.18.4 编不了 26.4**：26.4 的版本 JSON 里 LWJGL 变成
+   `3.4.3-mojang-2.15.0` 这种带后缀的版本号，Loom 的
+   LWJGL3UpgradeLibraryProcessor 解析时抛
+   `NumberFormatException: For input string: "3-mojang"`。
+   换成 **Loom 1.19.7**。
+2. **Loom 1.19.7 要求 Gradle ≥ 9.8.0**：继续用 9.7.1 会在配置阶段直接失败
+   （`requires at least Gradle 9.8.0`）。wrapper 升到 **9.8.1**。
+
+### 6.4 一个结构性教训：双加载器别复制源码
+
+26.3 时代 NeoForge 分支是把 Fabric 源码整棵复制过去的（40 个文件，28 个完全相同）。
+结果：26.4 改完 Fabric 之后，NeoForge 那份还是旧签名，编译报错 6 处，
+而报错行号指向的是"另一个工程的同一段代码"，很容易改错文件。
+
+现做法（v1.1.2）：NeoForge 用 Gradle `shared` 源集直接编 `../src`，
+只保留 9 个胶水文件覆盖。要点：
+
+- `sourceSets.shared.compileClasspath += configurations.compileClasspath`
+  （ModDevGradle 的 MC/NeoForge 类路径挂在主配置上，不显式接过来 shared 编不了）
+- `compileJava.dependsOn compileSharedJava`
+- `jar { from sourceSets.shared.output }`
+- 共享代码**不能 import 胶水类**：所以业务代码只认 `ModInfo` / `NetHub` /
+  `Payloads`，加载器专属实现放在胶水里。
+
+### 6.5 真机验证（这次的记录，可复用）
+
+两侧都用 `tools/launch-test.ps1` 按版本 JSON 直接拼 java 命令行启动
+（离线账号即可），进世界后看日志：
+
+```
+[VBW] 村民繁殖观测已加载（公共侧，Fabric）
+[VBW] 已发送客户端开关给服务器：{"c":"prefs","enabled":true,...}
+[VBW] 收到 VBWTest 的开关：总开关=true ...
+[VBW] 扫描=0 名村民（常开=false 半径=48 上限=112 玩家维度=minecraft:overworld）
+```
+
+后两行出现 = 网络握手 + 偏好下发 + 周期扫描三条链路都通。
+NeoForge 侧的日志前缀会多一层 `[villagerbreedingwatch/]`。
+
+⚠ 踩过：自拼命令行时忘了替换 `${library_directory}` / `${classpath_separator}`，
+NeoForge 会报 `Libraries directory is not readable` +
+`Your NeoForge installation is corrupted`，看起来像模组元数据写错，
+其实是启动器参数没填。
+

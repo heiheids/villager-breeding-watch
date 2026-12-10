@@ -1,6 +1,6 @@
 package com.heishandashu.breedingwatch.net;
 
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 
 /**
  * 客户端发送端抽象。
@@ -15,5 +15,5 @@ public interface ClientSender {
 
     /** 未注入时的兜底：只记一条日志，不抛异常。 */
     ClientSender NOOP = payload ->
-            VbwMod.LOG.debug("[VBW] 客户端发送端未注入，丢弃 {}", payload.type().id());
+            ModInfo.LOG.debug("[VBW] 客户端发送端未注入，丢弃 {}", payload.type().id());
 }

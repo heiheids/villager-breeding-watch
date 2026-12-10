@@ -1,6 +1,6 @@
 package com.heishandashu.breedingwatch.server;
 
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 import com.heishandashu.breedingwatch.json.Json;
 import com.heishandashu.breedingwatch.view.Views;
 import java.nio.charset.StandardCharsets;
@@ -144,7 +144,7 @@ public final class StatsStore {
         Path root = server.getWorldPath(LevelResource.ROOT);
         file = root.resolve("villager_breeding_watch.json");
         if (!Files.exists(file)) {
-            VbwMod.LOG.info("[VBW] 统计文件不存在，将在退出时创建：{}", file);
+            ModInfo.LOG.info("[VBW] 统计文件不存在，将在退出时创建：{}", file);
             return;
         }
         try {
@@ -192,10 +192,10 @@ public final class StatsStore {
                 lastPartnerTick.putAll(saved.lastPartnerTick());
             }
             nextSeq = Math.max(saved.nextSeq(), nextSeq);
-            VbwMod.LOG.info("[VBW] 已载入统计：出生 {} 次 / 失败 {} 次 / 记录村民 {} 个",
+            ModInfo.LOG.info("[VBW] 已载入统计：出生 {} 次 / 失败 {} 次 / 记录村民 {} 个",
                     totalBirths, totalFailures, seqByUuid.size());
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 读取统计文件失败：{}", e.toString());
+            ModInfo.LOG.warn("[VBW] 读取统计文件失败：{}", e.toString());
         }
     }
 
@@ -228,7 +228,7 @@ public final class StatsStore {
             Files.writeString(file, Json.GSON.toJson(saved), StandardCharsets.UTF_8);
             dirty = false;
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 写入统计文件失败：{}", e.toString());
+            ModInfo.LOG.warn("[VBW] 写入统计文件失败：{}", e.toString());
         }
     }
 

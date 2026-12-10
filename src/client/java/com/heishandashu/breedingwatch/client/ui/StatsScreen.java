@@ -143,8 +143,8 @@ public final class StatsScreen extends TextScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
         String[] keys = {"ui.tab_overview", "ui.tab_failures", "ui.tab_villagers"};
         g.text(this.font, Lang.f("st.tab_now", Lang.t(keys[tab])), 6, 26, CYAN);
     }

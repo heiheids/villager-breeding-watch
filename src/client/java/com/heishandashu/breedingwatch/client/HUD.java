@@ -6,7 +6,6 @@ import com.heishandashu.breedingwatch.server.Cond;
 import com.heishandashu.breedingwatch.view.Views;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
@@ -14,9 +13,10 @@ import net.minecraft.resources.Identifier;
 /**
  * 左上角 HUD 面板。
  *
- * <p>26.3 的 HUD 钩子是 {@code HudElementRegistry}（{@code HudRenderCallback} 早已删除），
- * 回调形态是 {@code extractRenderState(GuiGraphicsExtractor, DeltaTracker)} —— 依旧是
- * "描述这一帧"，不是直接绘制。</p>
+ * <p>26.4 的 HUD 钩子仍是 {@code HudElementRegistry}（{@code HudRenderCallback} 早已删除），
+ * 回调形态是 {@code extractRenderState(GuiGraphicsExtractor)} —— 依旧是
+ * "描述这一帧"，不是直接绘制。26.4 相比 26.3 去掉了 {@code DeltaTracker} 参数，
+ * 每帧插值改由 {@code HudElement#update(DeltaTracker)} 承载。</p>
  *
  * <p>面板的意义是把关键状态搬到屏幕上：第三行的"服务器扫到 K 名"能一眼区分
  * "服务器没扫到"还是"客户端没画"，比反复读日志快得多。</p>
@@ -37,7 +37,7 @@ public final class HUD implements HudElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
         ClientSettings s = ClientHub.SETTINGS;
         if (!s.hud) {
             return;

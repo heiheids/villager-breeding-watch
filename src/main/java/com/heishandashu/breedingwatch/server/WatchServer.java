@@ -1,11 +1,11 @@
 package com.heishandashu.breedingwatch.server;
 
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 import com.heishandashu.breedingwatch.i18n.Lang;
 import com.heishandashu.breedingwatch.json.Json;
 import com.heishandashu.breedingwatch.net.PacketSender;
 import com.heishandashu.breedingwatch.net.Payloads;
-import com.heishandashu.breedingwatch.net.VbwNetworking;
+import com.heishandashu.breedingwatch.net.NetHub;
 import com.heishandashu.breedingwatch.view.Views;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -100,7 +100,7 @@ public final class WatchServer {
     public static void onPlayerJoin(ServerPlayer sp) {
         LAST_SCAN.remove(sp.getUUID());     // 移除 = 下一 tick 立刻扫描一次
         send(sp, new Payloads.Ui("{\"c\":\"sync\"}"));
-        VbwMod.LOG.info("[VBW] {} 进入世界，已要求客户端重发开关", sp.getName().getString());
+        ModInfo.LOG.info("[VBW] {} 进入世界，已要求客户端重发开关", sp.getName().getString());
     }
 
     public static void onPlayerLeave(UUID uuid) {
@@ -118,7 +118,7 @@ public final class WatchServer {
         try {
             m = Json.COMPACT.fromJson(json, CmdMsg.class);
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 无法解析客户端指令：{}", e.toString());
+            ModInfo.LOG.warn("[VBW] 无法解析客户端指令：{}", e.toString());
             return;
         }
         if (m == null || m.c() == null) {
@@ -135,7 +135,7 @@ public final class WatchServer {
                         Boolean.TRUE.equals(m.allLines()), Boolean.TRUE.equals(m.allTags()),
                         !Boolean.FALSE.equals(m.rightClick()), lang));
                 LAST_SCAN.remove(sp.getUUID());     // 开关变了：下一 tick 立刻扫一次，不用等间隔
-                VbwMod.LOG.info("[VBW] 收到 {} 的开关：总开关={} 常开射线={} 常开名牌={} 右键={} 半径={} 间隔={} 语言={}",
+                ModInfo.LOG.info("[VBW] 收到 {} 的开关：总开关={} 常开射线={} 常开名牌={} 右键={} 半径={} 间隔={} 语言={}",
                         sp.getName().getString(), Boolean.TRUE.equals(m.enabled()),
                         Boolean.TRUE.equals(m.allLines()), Boolean.TRUE.equals(m.allTags()),
                         !Boolean.FALSE.equals(m.rightClick()), radius, interval, lang);
@@ -160,7 +160,7 @@ public final class WatchServer {
             }
             case "detailStop" -> DETAIL.remove(sp.getUUID());
             case "stats" -> sendStats(sp);
-            default -> VbwMod.LOG.debug("[VBW] 未知指令 {}", m.c());
+            default -> ModInfo.LOG.debug("[VBW] 未知指令 {}", m.c());
         }
     }
 
@@ -206,7 +206,7 @@ public final class WatchServer {
                 scanAndSend(sp, prefs);
             } catch (Throwable t) {
                 // 诊断类功能出问题的最大代价应该是"这一轮没有输出"，而不是把服务器带走
-                VbwMod.LOG.warn("[VBW] 扫描失败：{}", t.toString());
+                ModInfo.LOG.warn("[VBW] 扫描失败：{}", t.toString());
             } finally {
                 Lang.release();
             }
@@ -224,7 +224,7 @@ public final class WatchServer {
         List<Villager> villagers = level.getEntitiesOfClass(Villager.class, box);
         scans++;
         if (scans % 10 == 1 || villagers.isEmpty()) {
-            VbwMod.LOG.info("[VBW] 扫描={} 名村民（常开={} 半径={} 上限={} 玩家维度={}）",
+            ModInfo.LOG.info("[VBW] 扫描={} 名村民（常开={} 半径={} 上限={} 玩家维度={}）",
                     villagers.size(), prefs.allMode(), radius, cap, level.dimension().identifier());
         }
         villagers.sort(Comparator.comparingDouble(v -> v.distanceToSqr(sp)));
@@ -323,7 +323,7 @@ public final class WatchServer {
      * 收在各自入口注入的实现里，这样服务端扫描逻辑两个加载器共用同一份代码。</p>
      */
     private static void send(ServerPlayer sp, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
-        PacketSender sender = VbwNetworking.SENDER;
+        PacketSender sender = NetHub.SENDER;
         if (sender == null) {
             return;
         }

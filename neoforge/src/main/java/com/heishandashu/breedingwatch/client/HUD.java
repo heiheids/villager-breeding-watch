@@ -4,7 +4,7 @@ import com.heishandashu.breedingwatch.VbwMod;
 import com.heishandashu.breedingwatch.i18n.Lang;
 import com.heishandashu.breedingwatch.server.Cond;
 import com.heishandashu.breedingwatch.view.Views;
-import net.minecraft.client.DeltaTracker;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * <p>26.3 的 NeoForge 用 {@code GuiLayer} + {@code RegisterGuiLayersEvent}：
  * 注册期事件（mod bus）里把 layer 挂到某个原版 layer 之上。
  * 回调形态与 Fabric 的 {@code HudElement} 完全一致：
- * {@code render(GuiGraphicsExtractor, DeltaTracker)}。</p>
+ * {@code render(GuiGraphicsExtractor)}（26.4 去掉了 DeltaTracker 参数）。</p>
  */
 public final class HUD {
 
@@ -34,7 +34,7 @@ public final class HUD {
                 HUD::render);
     }
 
-    private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+    private static void render(GuiGraphicsExtractor g) {
         ClientSettings s = ClientHub.SETTINGS;
         if (!s.hud) {
             return;

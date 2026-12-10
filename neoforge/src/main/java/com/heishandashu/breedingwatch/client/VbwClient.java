@@ -5,7 +5,7 @@ import com.heishandashu.breedingwatch.client.ui.StatsScreen;
 import com.heishandashu.breedingwatch.i18n.Lang;
 import com.heishandashu.breedingwatch.net.ConfigDirs;
 import com.heishandashu.breedingwatch.net.Payloads;
-import com.heishandashu.breedingwatch.net.VbwNetworking;
+import com.heishandashu.breedingwatch.net.NetHub;
 import com.heishandashu.breedingwatch.server.Cond;
 import com.heishandashu.breedingwatch.view.Views;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -43,9 +43,9 @@ public final class VbwClient {
         Lang.setDefault(ClientHub.SETTINGS.effectiveLanguage());
 
         // 网络接收器 + 客户端发送端
-        VbwNetworking.ON_SYNC = ClientHub.DATA::accept;
-        VbwNetworking.ON_UI = ClientHub::onUi;
-        VbwNetworking.CLIENT_SENDER = payload -> {
+        NetHub.ON_SYNC = ClientHub.DATA::accept;
+        NetHub.ON_UI = ClientHub::onUi;
+        NetHub.CLIENT_SENDER = payload -> {
             try {
                 ClientPacketDistributor.sendToServer(payload);
             } catch (Throwable t) {

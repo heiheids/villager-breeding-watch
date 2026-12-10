@@ -1,6 +1,6 @@
 package com.heishandashu.breedingwatch.client;
 
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 import com.heishandashu.breedingwatch.json.Json;
 import com.heishandashu.breedingwatch.view.Views;
 import java.util.ArrayList;
@@ -58,7 +58,7 @@ public final class ClientData {
             lastSnapshotMillis = System.currentTimeMillis();
             commit(s.parts() > 1 ? merge(s) : s);
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 解析快照失败：{}", e.toString());
+            ModInfo.LOG.warn("[VBW] 解析快照失败：{}", e.toString());
         }
     }
 
@@ -119,7 +119,7 @@ public final class ClientData {
         this.byEid = merged;
         this.snapshot = s;
         if ((++commits % 5) == 1) {
-            VbwMod.LOG.info("[VBW] 快照 #{}：本包 {} 名 / 现有 {} 名，常开模式={}，维度={}", commits,
+            ModInfo.LOG.info("[VBW] 快照 #{}：本包 {} 名 / 现有 {} 名，常开模式={}，维度={}", commits,
                     s.villagers() == null ? 0 : s.villagers().size(), merged.size(), s.allMode(), s.levelId());
         }
     }

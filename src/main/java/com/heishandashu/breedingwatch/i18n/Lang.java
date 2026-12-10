@@ -1,7 +1,7 @@
 package com.heishandashu.breedingwatch.i18n;
 
 import com.google.gson.reflect.TypeToken;
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 import com.heishandashu.breedingwatch.json.Json;
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,7 +40,7 @@ public final class Lang {
     private Lang() {}
 
     public static Path dir() {
-        return com.heishandashu.breedingwatch.net.ConfigDirs.config().resolve(VbwMod.MOD_ID).resolve("lang");
+        return com.heishandashu.breedingwatch.net.ConfigDirs.config().resolve(ModInfo.MOD_ID).resolve("lang");
     }
 
     /** 释放内置默认文件（若不存在）并载入全部语言文件。 */
@@ -48,7 +48,7 @@ public final class Lang {
         try {
             installDefaults();
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 释放默认语言文件失败：{}", e.toString());
+            ModInfo.LOG.warn("[VBW] 释放默认语言文件失败：{}", e.toString());
         }
         reload();
     }
@@ -65,12 +65,12 @@ public final class Lang {
                 try (InputStream in = Lang.class.getResourceAsStream("/vbw_lang/" + code + ".json")) {
                     if (in != null) {
                         Files.copy(in, out, StandardCopyOption.REPLACE_EXISTING);
-                        VbwMod.LOG.info("[VBW] 已释放默认语言文件 {}", out);
+                        ModInfo.LOG.info("[VBW] 已释放默认语言文件 {}", out);
                     }
                 }
             }
         } catch (IOException e) {
-            VbwMod.LOG.warn("[VBW] 无法写入语言目录 {}：{}", d, e.toString());
+            ModInfo.LOG.warn("[VBW] 无法写入语言目录 {}：{}", d, e.toString());
         }
     }
 
@@ -91,11 +91,11 @@ public final class Lang {
                         flatten("", raw, flat);
                         loaded.put(code, flat);
                     } catch (Exception e) {
-                        VbwMod.LOG.warn("[VBW] 语言文件解析失败 {}：{}", p, e.toString());
+                        ModInfo.LOG.warn("[VBW] 语言文件解析失败 {}：{}", p, e.toString());
                     }
                 }
             } catch (IOException e) {
-                VbwMod.LOG.warn("[VBW] 读取语言目录失败：{}", e.toString());
+                ModInfo.LOG.warn("[VBW] 读取语言目录失败：{}", e.toString());
             }
         }
         for (String code : List.of(PRIMARY, FALLBACK)) {
@@ -111,7 +111,7 @@ public final class Lang {
         }
         FILES.clear();
         FILES.putAll(loaded);
-        VbwMod.LOG.info("[VBW] 已载入语言文件：{}", codes());
+        ModInfo.LOG.info("[VBW] 已载入语言文件：{}", codes());
     }
 
     private static Map<String, String> builtin(String code) {
@@ -124,7 +124,7 @@ public final class Lang {
             Map<String, Object> raw = Json.GSON.fromJson(text, new TypeToken<Map<String, Object>>() {}.getType());
             flatten("", raw, flat);
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 内置语言 {} 读取失败：{}", code, e.toString());
+            ModInfo.LOG.warn("[VBW] 内置语言 {} 读取失败：{}", code, e.toString());
         }
         return flat;
     }

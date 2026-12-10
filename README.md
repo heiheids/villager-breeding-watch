@@ -6,7 +6,7 @@
 
 **看懂村民为什么生、为什么不生。**
 
-Minecraft **26.3** · Fabric · 中英双语
+Minecraft **26.4** · Fabric · 中英双语
 
 作者：[黑山大叔](https://space.bilibili.com/19428259)
 
@@ -35,12 +35,12 @@ Minecraft **26.3** · Fabric · 中英双语
 
 ## 安装
 
-模组有**两个加载器版本**，功能一致、版本号统一为 `1.1.1`，按你用的加载器选一个装：
+模组有**两个加载器版本**，功能一致、版本号统一为 `1.1.2`，按你用的加载器选一个装：
 
 | 文件 | 加载器 | 依赖 |
 |---|---|---|
-| `villager-breeding-watch-fabric-26.3-1.1.1.jar` | Fabric | Fabric Loader 0.19.5+ / Fabric API（26.3 任一版本） |
-| `villager-breeding-watch-neoforge-26.3-1.1.1.jar` | NeoForge | NeoForge 26.3.0.67+（26.3.0.86 实测） |
+| `villager-breeding-watch-fabric-26.4-1.1.2.jar` | Fabric | Fabric Loader 0.20.1+ / Fabric API（26.4 任一版本） |
+| `villager-breeding-watch-neoforge-26.4-1.1.2.jar` | NeoForge | NeoForge 26.4.0.0-beta+（26.4.0.0-beta 实测） |
 
 1. 按加载器选对应的 jar，放进 `mods/`
 2. 需要 **Java 25**
@@ -138,7 +138,7 @@ powershell -ExecutionPolicy Bypass -File tools/diag-log.ps1
 | 文档 | 内容 |
 |---|---|
 | [使用说明](docs/usage.md) | 安装、按键、界面怎么看、多语言、限制、排查 |
-| [技术说明](docs/technical.md) | 程序结构、26.3 关键 API 事实、数据格式、统计口径、时间与节拍的硬规则 |
+| [技术说明](docs/technical.md) | 程序结构、26.4 关键 API 事实、数据格式、统计口径、时间与节拍的硬规则 |
 | [经验与踩坑](docs/lessons.md) | 开发踩坑与事故复盘，按"能不能自己查出来"排序 |
 
 ## 许可

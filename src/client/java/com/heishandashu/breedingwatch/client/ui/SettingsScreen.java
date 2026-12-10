@@ -144,8 +144,8 @@ public final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
         int x = 4;
         int y = this.height - 24;
         g.text(this.font, Lang.f("ui.lang_line", Lang.defaultCode(), String.join(",", Lang.codes())),

@@ -1,6 +1,6 @@
 package com.heishandashu.breedingwatch.client;
 
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 import com.heishandashu.breedingwatch.i18n.Lang;
 import com.heishandashu.breedingwatch.json.Json;
 import java.nio.charset.StandardCharsets;
@@ -46,7 +46,7 @@ public final class ClientSettings {
     public int interval = 10;
 
     private static Path file() {
-        return com.heishandashu.breedingwatch.net.ConfigDirs.config().resolve(VbwMod.MOD_ID).resolve("client.json");
+        return com.heishandashu.breedingwatch.net.ConfigDirs.config().resolve(ModInfo.MOD_ID).resolve("client.json");
     }
 
     public void load() {
@@ -71,7 +71,7 @@ public final class ClientSettings {
                 interval = Math.max(2, Math.min(100, d.interval()));
             }
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 读取客户端设置失败，使用默认值：{}", e.toString());
+            ModInfo.LOG.warn("[VBW] 读取客户端设置失败，使用默认值：{}", e.toString());
         }
     }
 
@@ -82,7 +82,7 @@ public final class ClientSettings {
             Files.writeString(f, Json.GSON.toJson(new SettingsDto(enabled, nametags, bedLines, seeThrough, hud,
                     allLines, allTags, rightClick, language, radius, interval)), StandardCharsets.UTF_8);
         } catch (Exception e) {
-            VbwMod.LOG.warn("[VBW] 保存客户端设置失败：{}", e.toString());
+            ModInfo.LOG.warn("[VBW] 保存客户端设置失败：{}", e.toString());
         }
     }
 

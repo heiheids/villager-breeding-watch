@@ -1,7 +1,13 @@
-// 村民繁殖观测 / Villager Breeding Watch -- Minecraft 26.3 NeoForge
+// 村民繁殖观测 / Villager Breeding Watch -- Minecraft 26.4 NeoForge
 //
 // 与 Fabric 分支的唯一差别在「加载器层」：入口、事件总线、网络注册、按键、HUD。
-// MC 那一层的代码（Eval / Views / StatsStore / Lang / Json ...）是同一份。
+// MC 那一层的代码（Eval / Views / StatsStore / Lang / Json ...）是同一份，
+// 因此本模块**不再复制**共享源码，而是把它们编成 shared 源集：
+//
+//   shared  ← ../src/main/java  + ../src/client/java （去掉下面 9 个胶水文件）
+//   main    ← src/main/java     （只剩胶水文件，同名类在这里覆盖 shared）
+//
+// 这样 26.x 的 API 变更只改一处，两个加载器不会再各自飘走。
 plugins {
     id 'java'
     id 'net.neoforged.moddev' version "${moddev_version}"
@@ -14,8 +20,37 @@ base {
     archivesName = "${archives_base_name}-neoforge-${minecraft_version}"
 }
 
+// 加载器胶水层：文件名 = 相对共享源码根的路径。
+// 这些文件在 shared 源集里被排除，由本模块 graph 自己的实现提供。
+def glue = [
+        'com/heishandashu/breedingwatch/VbwMod.java',
+        'com/heishandashu/breedingwatch/net/VbwNetworking.java',
+        'com/heishandashu/breedingwatch/server/ServerHooks.java',
+        'com/heishandashu/breedingwatch/client/VbwClient.java',
+        'com/heishandashu/breedingwatch/client/HUD.java',
+        'com/heishandashu/breedingwatch/client/NameTags.java',
+        'com/heishandashu/breedingwatch/client/BedLines.java',
+        'com/heishandashu/breedingwatch/client/MerchantHook.java',
+]
+
+sourceSets {
+    shared {
+        java {
+            srcDirs = [file('../src/main/java'), file('../src/client/java')]
+            exclude glue
+        }
+    }
+    main {
+        compileClasspath += sourceSets.shared.output
+        runtimeClasspath += sourceSets.shared.output
+    }
+}
+
+// shared 编译时也要拿到 MC / NeoForge 的类路径（ModDevGradle 把它挂在主配置上）。
+sourceSets.shared.compileClasspath += configurations.compileClasspath
+
 java {
-    // 26.3 跑在 Java 25 上（与 Fabric 分支一致）
+    // 26.4 跑在 Java 25 上（与 Fabric 分支一致）
     toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
@@ -43,17 +78,11 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = 25
 }
 
-processResources {
-    def props = [version: project.version]
-    inputs.properties props
-    filteringCharset = 'UTF-8'
-    filesMatching('META-INF/neoforge.mods.toml') {
-        // 只用字面量替换，避免 Groovy 模板把内容改坏
-        filter { String line -> line.replace('${version}', project.version.toString()) }
-    }
-}
+// shared 先编译，main 再编译；jar 里两份输出都要有。
+compileJava.dependsOn compileSharedJava
 
 jar {
+    from sourceSets.shared.output
     manifest {
         attributes([
                 'Specification-Title'   : 'villager-breeding-watch',
@@ -61,5 +90,15 @@ jar {
                 'Implementation-Title'  : 'villager-breeding-watch',
                 'Implementation-Version': project.version,
         ])
+    }
+}
+
+processResources {
+    def props = [version: project.version]
+    inputs.properties props
+    filteringCharset = 'UTF-8'
+    filesMatching('META-INF/neoforge.mods.toml') {
+        // 只用字面量替换，避免 Groovy 模板把内容改坏
+        filter { String line -> line.replace('${version}', project.version.toString()) }
     }
 }

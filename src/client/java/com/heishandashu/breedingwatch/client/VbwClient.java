@@ -1,12 +1,12 @@
 package com.heishandashu.breedingwatch.client;
 
-import com.heishandashu.breedingwatch.VbwMod;
+import com.heishandashu.breedingwatch.ModInfo;
 import com.heishandashu.breedingwatch.client.ui.SettingsScreen;
 import com.heishandashu.breedingwatch.client.ui.StatsScreen;
 import com.heishandashu.breedingwatch.i18n.Lang;
 import com.heishandashu.breedingwatch.json.Json;
 import com.heishandashu.breedingwatch.net.Payloads;
-import com.heishandashu.breedingwatch.net.VbwNetworking;
+import com.heishandashu.breedingwatch.net.NetHub;
 import com.heishandashu.breedingwatch.server.Cond;
 import com.heishandashu.breedingwatch.view.Views;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -29,7 +29,7 @@ public final class VbwClient implements ClientModInitializer {
 
     /** 自带分类，方便在 控制->按键绑定 里找到。 */
     public static final KeyMapping.Category CATEGORY =
-            KeyMapping.Category.register(Identifier.fromNamespaceAndPath(VbwMod.MOD_ID, "main"));
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ModInfo.MOD_ID, "main"));
 
     public static KeyMapping keySettings;
     public static KeyMapping keyStats;
@@ -41,23 +41,23 @@ public final class VbwClient implements ClientModInitializer {
         Lang.setDefault(ClientHub.SETTINGS.effectiveLanguage());
 
         keySettings = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key." + VbwMod.MOD_ID + ".settings", InputConstants.KEY_V, CATEGORY));
+                new KeyMapping("key." + ModInfo.MOD_ID + ".settings", InputConstants.KEY_V, CATEGORY));
         keyStats = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key." + VbwMod.MOD_ID + ".stats", InputConstants.KEY_B, CATEGORY));
+                new KeyMapping("key." + ModInfo.MOD_ID + ".stats", InputConstants.KEY_B, CATEGORY));
         keyToggle = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key." + VbwMod.MOD_ID + ".toggle", InputConstants.KEY_N, CATEGORY));
+                new KeyMapping("key." + ModInfo.MOD_ID + ".toggle", InputConstants.KEY_N, CATEGORY));
 
-        VbwNetworking.ON_SYNC = ClientHub.DATA::accept;
-        VbwNetworking.ON_UI = ClientHub::onUi;
-        VbwNetworking.CLIENT_SENDER = payload -> {
+        NetHub.ON_SYNC = ClientHub.DATA::accept;
+        NetHub.ON_UI = ClientHub::onUi;
+        NetHub.CLIENT_SENDER = payload -> {
             if (ClientPlayNetworking.canSend(payload.type())) {
                 ClientPlayNetworking.send(payload);
             }
         };
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Sync.TYPE,
-                (payload, ctx) -> ctx.client().execute(() -> VbwNetworking.handleSync(payload.json())));
+                (payload, ctx) -> ctx.client().execute(() -> NetHub.handleSync(payload.json())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Ui.TYPE,
-                (payload, ctx) -> ctx.client().execute(() -> VbwNetworking.handleUi(payload.json())));
+                (payload, ctx) -> ctx.client().execute(() -> NetHub.handleUi(payload.json())));
 
         ClientTickEvents.END_CLIENT_TICK.register(VbwClient::onTick);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ClientHub.onJoinedWorld());
@@ -68,7 +68,7 @@ public final class VbwClient implements ClientModInitializer {
         NameTags.register();
         MerchantHook.register();
 
-        VbwMod.LOG.info("[VBW] 客户端就绪，语言={}（游戏语言={}），语言文件={}",
+        ModInfo.LOG.info("[VBW] 客户端就绪，语言={}（游戏语言={}），语言文件={}",
                 ClientHub.SETTINGS.effectiveLanguage(), ClientSettings.gameLanguage(), Lang.codes());
     }
 
@@ -115,7 +115,7 @@ public final class VbwClient implements ClientModInitializer {
     static void dumpSnapshot() {
         Views.Snapshot s = ClientHub.DATA.snapshot();
         if (s != null) {
-            VbwMod.LOG.info("[VBW] 快照转储：{}", Json.COMPACT.toJson(s));
+            ModInfo.LOG.info("[VBW] 快照转储：{}", Json.COMPACT.toJson(s));
         }
     }
 }
