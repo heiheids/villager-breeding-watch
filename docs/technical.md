@@ -1,9 +1,8 @@
 # 村民繁殖观测（Villager Breeding Watch）· 技术说明
-适用环境：Minecraft 26.4 · JDK 25 · Gradle 9.7.1
-  Fabric 支：Fabric loader 0.20.1 · Fabric API 0.169.2+26.4 · Loom 1.18.4
-  NeoForge 支：NeoForge 26.4.0.67-beta（编译）/ 26.4.0.86（实测运行）· ModDevGradle 2.0.148
-  1.21.1 支：NeoForge 21.1.256 · JDK 21
-统一版本号：1.1.2
+适用环境：Minecraft 26.4.1 · JDK 25 · Gradle 9.9.3
+  Fabric 支：Fabric loader 0.20.1 · Fabric API 0.170.0+26.4.1 · Loom 1.20.1
+  NeoForge 支：NeoForge 26.4.1.3-beta · ModDevGradle 2.0.148
+统一版本号：1.1.3
 
 ## 一、设计原则
 1. 模块化，禁止单页面海量代码。一个包一类职责，任何单个文件不承载两件事：
@@ -23,15 +22,15 @@
 
 ## 一之二、三分支对照
 
-| 项目 | Fabric 26.4 | NeoForge 26.4 | NeoForge 1.21.1 |
+| 项目 | Fabric 26.4.1 | NeoForge 26.4.1 | NeoForge 1.21.1 |
 |---|---|---|---|
-| 工程目录 | `源码\` | `源码-NeoForge26.4\` | `源码-NeoForge1.21.1\` |
-| 产物 | `...-fabric-26.4-1.1.2.jar` | `...-neoforge-26.4-1.1.2.jar` | `...-neoforge-1.21.1-1.1.2.jar` |
+| 工程目录 | 根工程 `src/` | `neoforge/`（shared 源集 + 9 个胶水文件） | 历史分支，本仓库未收录 |
+| 产物 | `...-fabric-26.4.1-1.1.3.jar` | `...-neoforge-26.4.1-1.1.3.jar` | — |
 | 包名 | `com.heishandashu` | 同 Fabric | `com.vbw` |
-| 构建插件 | `fabric-loom` 1.18.4 | `moddev` 2.0.148 | `moddev` 2.0.148 |
-| 编译目标 | Fabric API 0.169.2+26.4 | NeoForge 26.4.0.67-beta | NeoForge 21.1.256 |
+| 构建插件 | `fabric-loom` 1.20.1 | `moddev` 2.0.148 | `moddev` 2.0.148 |
+| 编译目标 | Fabric API 0.170.0+26.4.1 | NeoForge 26.4.1.3-beta | NeoForge 21.1.256 |
 | JDK | 25 | 25 | **21** |
-| 源码集 | main + client 分离 | 单一 main | 单一 main |
+| 源码集 | main + client 分离 | shared + main（9 个胶水） | 单一 main |
 | 入口 | `fabric.mod.json` | `@Mod` + `mods.toml` | 同 NeoForge 26.4 |
 | 事件总线 | 单一（Callback） | mod bus + game bus | mod bus + game bus |
 | 界面渲染 | `extractRenderState` | `extractRenderState` | `render`（旧模型） |

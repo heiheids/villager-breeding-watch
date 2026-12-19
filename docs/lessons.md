@@ -614,3 +614,63 @@ NeoForge 会报 `Libraries directory is not readable` +
 `Your NeoForge installation is corrupted`，看起来像模组元数据写错，
 其实是启动器参数没填。
 
+
+## 七、26.4 → 26.4.1：只有 NeoForge 的 HUD 钩子改名（2026-12-19 实测）
+
+### 7.1 唯一需要改代码的地方
+
+NeoForge 26.4.1 把 GUI/HUD 图层 API 统一改成了 "Hud" 命名：
+
+| 26.4 | 26.4.1 |
+|---|---|
+| `net.neoforged.neoforge.client.event.RegisterGuiLayersEvent` | `...client.event.RegisterHudLayersEvent` |
+| `net.neoforged.neoforge.client.gui.VanillaGuiLayers` | `...client.gui.VanillaHudLayers` |
+| `...client.gui.GuiLayer` | `...client.gui.HudLayer` |
+
+方法名与签名没变：`event.registerAbove(Identifier, Identifier, HudLayer)`，
+`HudLayer#render(GuiGraphicsExtractor)`。Fabric 侧（`HudElementRegistry`）零改动。
+
+编译报错长这样，照着换类名即可：
+
+```
+HUD.java:11: 错误: 找不到符号
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+                                          ^
+```
+
+> 这种"类整体改名"是 26.4 → 26.4.1 最容易漏的坑：编译前 grep 旧类名一次，
+> 比重读整份 API 文档快。
+
+### 7.2 构建坐标
+
+| 项 | 26.4 | 26.4.1 |
+|---|---|---|
+| Fabric API | 0.169.2+26.4 | **0.170.0+26.4.1** |
+| Loom | 1.19.7 | **1.20.1** |
+| Gradle | 9.8.1 | **9.9.3** |
+| NeoForge | 26.4.0.0-beta | **26.4.1.3-beta** |
+| Fabric Loader | 0.20.1 | 0.20.1（不变） |
+
+LWJGL 仍是 `3.4.3-mojang-2.15.0`（所以 Loom 仍不能用 1.18.4）。
+
+### 7.3 真机验证（26.4.1）
+
+Fabric、NeoForge 两个 26.4.1 实例都用 `tools/launch-test.ps1` 进存档：
+
+```
+[VBW] 村民繁殖观测已加载（公共侧，Fabric / NeoForge，side=CLIENT）
+[VBW] 收到 VBWTest 的开关：总开关=true ...
+[VBW] 扫描=1 名村民（常开=false 半径=48 上限=112 玩家维度=minecraft:overworld）
+```
+
+日志里没有来自本模组的异常。
+
+⚠ 两个小坑：
+1. **NeoForge 的 stdout 重定向日志是 GBK**（Windows 控制台代码页），
+   用 PowerShell 的 `Select-String -Encoding utf8` 搜中文会漏；用
+   `[System.Text.Encoding]::GetEncoding(936)` 读。
+2. **不要和用户正在跑的游戏抢同一个实例的 `logs\latest.log`**：
+   游戏进程会锁住日志文件，后来的进程只能写到自己的 stdout；
+   做完测试恢复 `config\villagerbreedingwatch\client.json`
+   （测试时临时改过 `enabled` / `hud`）。
+

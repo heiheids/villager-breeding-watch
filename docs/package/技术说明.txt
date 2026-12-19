@@ -1,13 +1,13 @@
 ================================================================
 村民繁殖观测 / Villager Breeding Watch —— 技术说明
-Version : ${VERSION}      Target : Minecraft 26.4 (Fabric + NeoForge)
+Version : ${VERSION}      Target : Minecraft 26.4.1 (Fabric + NeoForge)
 Author  : 黑山大叔 (https://space.bilibili.com/19428259)
 GitHub  : https://github.com/heiheids
 ================================================================
 
 一、工程结构 / Module layout
 ----------------------------------------------------------------
-根工程 = Fabric 分支（单 build.gradle，Loom 1.19.7，Gradle 9.8.1）
+根工程 = Fabric 分支（单 build.gradle，Loom 1.20.1，Gradle 9.9.3）
 neoforge/ = NeoForge 分支（ModDevGradle 2.0.148，独立 Gradle 工程）
 
 源码只有一份，靠 Gradle 源集共享：
@@ -35,11 +35,11 @@ neoforge/build.gradle 里：
 StreamCodec<ByteBuf,T>，NeoForge 的 PayloadRegistrar 要
 StreamCodec<? super RegistryFriendlyByteBuf,T>，一份写法编不过另一份。
 
-二、26.4 的 API 事实（照 jar 核对，不是记忆）
+二、26.4.1 的 API 事实（照 jar 核对，不是记忆）
 ----------------------------------------------------------------
 1. 界面渲染
    Screen#extractRenderState(GuiGraphicsExtractor)
-   —— 26.4 去掉了 mouseX / mouseY / partialTick 三个参数，
+   —— 26.4.1 去掉了 mouseX / mouseY / partialTick 三个参数，
       鼠标坐标改从提取器取：g.mouseX() / g.mouseY()。
 
 2. HUD
@@ -50,10 +50,10 @@ StreamCodec<? super RegistryFriendlyByteBuf,T>，一份写法编不过另一份�
             render(GuiGraphicsExtractor)，不再带 DeltaTracker。
 
 3. 构建坐标（本机实测可用）
-   Fabric   : minecraft 26.4 / loader 0.20.1 / fabric-api 0.169.2+26.4
-              loom 1.19.7（1.18.4 解析 LWJGL 3.4.3-mojang-2.15.0 会抛
-              NumberFormatException）/ Gradle 9.8.1（1.19.7 要求 ≥9.8.0）
-   NeoForge : neoforge 26.4.0.0-beta / moddev 2.0.148 / Java 25
+   Fabric   : minecraft 26.4.1 / loader 0.20.1 / fabric-api 0.170.0+26.4.1
+              Loom 1.20.1（1.18.4 解析 LWJGL 3.4.3-mojang-2.15.0 会抛
+              NumberFormatException）/ Gradle 9.9.3（1.19.7 要求 ≥9.8.0）
+   NeoForge : neoforge 26.4.1.0.0-beta / moddev 2.0.148 / Java 25
 
 三、数据流 / Data flow
 ----------------------------------------------------------------
@@ -77,11 +77,11 @@ has_fixed_time 会让维度时钟恒为 0，那类 bug 只在特定维度出现�
 五、验证方法 / How this was verified
 ----------------------------------------------------------------
 静态：
-  · Fabric  : gradlew build（Loom 1.19.7 + JDK 25）
+  · Fabric  : gradlew build（Loom 1.20.1 + JDK 25）
   · NeoForge: gradlew build（ModDevGradle，shared 源集）
   · jar_check.py 检查元数据 / 入口点 / 语言键 / loaderVersion
 
-真机（本机 26.4 实例，脚本 tools/launch-test.ps1 直接按版本 JSON 拼命令行）：
+真机（本机 26.4.1 实例，脚本 tools/launch-test.ps1 直接按版本 JSON 拼命令行）：
   · 两个加载器都能进主菜单，日志出现
     "[VBW] 村民繁殖观测已加载（公共侧，…）"
   · 进入存档后日志出现

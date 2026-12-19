@@ -8,16 +8,17 @@ import com.heishandashu.breedingwatch.view.Views;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 
 /**
  * 左上角 HUD 面板（NeoForge 侧）。
  *
- * <p>26.3 的 NeoForge 用 {@code GuiLayer} + {@code RegisterGuiLayersEvent}：
- * 注册期事件（mod bus）里把 layer 挂到某个原版 layer 之上。
- * 回调形态与 Fabric 的 {@code HudElement} 完全一致：
- * {@code render(GuiGraphicsExtractor)}（26.4 去掉了 DeltaTracker 参数）。</p>
+ * <p>26.4 用 {@code HudLayer} + {@code RegisterGuiLayersEvent}；
+ * <b>26.4.1 改名</b>为 {@code RegisterHudLayersEvent} + {@code VanillaHudLayers}
+ * （同一套 API，只是 Gui → Hud 的命名对齐）。注册期事件（mod bus）里把 layer
+ * 挂到某个原版 layer 之上。回调形态与 Fabric 的 {@code HudElement} 完全一致：
+ * {@code render(GuiGraphicsExtractor)}。</p>
  */
 public final class HUD {
 
@@ -27,9 +28,9 @@ public final class HUD {
 
     private HUD() {}
 
-    public static void onRegisterLayers(RegisterGuiLayersEvent event) {
+    public static void onRegisterLayers(RegisterHudLayersEvent event) {
         // 挂在原版「经验条/热键栏」之上，保证在 HUD 最上层
-        event.registerAbove(VanillaGuiLayers.HOTBAR,
+        event.registerAbove(VanillaHudLayers.HOTBAR,
                 Identifier.fromNamespaceAndPath(VbwMod.MOD_ID, "hud"),
                 HUD::render);
     }

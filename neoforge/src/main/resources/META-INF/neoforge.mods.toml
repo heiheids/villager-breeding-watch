@@ -19,13 +19,13 @@ GitHub:https://github.com/heiheids
 [[dependencies.villagerbreedingwatch]]
 modId = "neoforge"
 type = "required"
-versionRange = "[26.4.0.0-beta,)"
+versionRange = "[26.4.1.3-beta,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.villagerbreedingwatch]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.4]"
+versionRange = "[26.4.1]"
 ordering = "NONE"
 side = "BOTH"
