@@ -30,8 +30,13 @@ public final class ClientSettings {
     public boolean bedLines = true;
     /** 射线穿透方块显示。 */
     public boolean seeThrough = true;
-    /** 左上角 HUD 面板。 */
-    public boolean hud = true;
+    /**
+     * 左上角 HUD 面板。
+     *
+     * <p>26.4.1 起默认关闭：HUD 常驻屏幕会挡住游戏画面，需要时在设置里打开即可。
+     * 只改默认值，已有存档里显式写过的开关保持原样（Gson 读到 true 仍是 true）。</p>
+     */
+    public boolean hud = false;
     /** 常开所有射线（不限半径、上限 600）。 */
     public boolean allLines = false;
     /** 常开所有头顶信息（不限半径）。 */

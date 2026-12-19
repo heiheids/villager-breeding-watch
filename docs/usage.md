@@ -18,12 +18,12 @@
 
 ## 二、版本与依赖
 
-模组有**两个加载器版本**，功能一致、版本号统一为 **1.1.3**，按你用的加载器选一个装：
+模组有**两个加载器版本**，功能一致、版本号统一为 **1.1.4**，按你用的加载器选一个装：
 
 | 文件 | 加载器 | 依赖 |
 |---|---|---|
-| `villager-breeding-watch-fabric-26.4.1-1.1.3.jar` | Fabric | Fabric Loader 0.20.1+、Fabric API（26.4.1 任一版本）、Java 25 |
-| `villager-breeding-watch-neoforge-26.4.1-1.1.3.jar` | NeoForge | NeoForge 26.4.1.3-beta+（26.4.1.3-beta 实测）、Java 25 |
+| `villager-breeding-watch-fabric-26.4.1-1.1.4.jar` | Fabric | Fabric Loader 0.20.1+、Fabric API（26.4.1 任一版本）、Java 25 |
+| `villager-breeding-watch-neoforge-26.4.1-1.1.4.jar` | NeoForge | NeoForge 26.4.1.3-beta+（26.4.1.3-beta 实测）、Java 25 |
 
 - Minecraft：26.4.1（客户端与服务端都要装；单人游戏自动满足）
 - Java：25（26.x 的运行时要求，启动器自动满足）
@@ -43,8 +43,8 @@ Fabric 侧**没有**等价钩子（已逐个扫描全部 fabric-api jar 确认�
 
 ## 三、安装
 1. 按加载器选对应的 jar，放进实例的 `mods\` 目录：
-   - Fabric：`villager-breeding-watch-fabric-26.4.1-1.1.3.jar`
-   - NeoForge：`villager-breeding-watch-neoforge-26.4.1-1.1.3.jar`
+   - Fabric：`villager-breeding-watch-fabric-26.4.1-1.1.4.jar`
+   - NeoForge：`villager-breeding-watch-neoforge-26.4.1-1.1.4.jar`
 2. 启动游戏，进入任意世界。首次运行会生成：
    - `config\villagerbreedingwatch\lang\zh_cn.json` 与 `en_us.json`（可自行编辑）
    - `config\villagerbreedingwatch\client.json`（客户端设置）
@@ -191,8 +191,8 @@ Fabric 侧**没有**等价钩子（已逐个扫描全部 fabric-api jar 确认�
 
 
 ## 十、本包内容
-- `mods\villager-breeding-watch-fabric-26.4.1-1.1.3.jar`：Fabric 版（已装进 `26.4.1-Fabric\mods`）
-- `mods\villager-breeding-watch-neoforge-26.4.1-1.1.3.jar`：NeoForge 版（已装进 `26.4.1-NeoForge\mods`）
+- `mods\villager-breeding-watch-fabric-26.4.1-1.1.4.jar`：Fabric 版（已装进 `26.4.1-Fabric\mods`）
+- `mods\villager-breeding-watch-neoforge-26.4.1-1.1.4.jar`：NeoForge 版（已装进 `26.4.1-NeoForge\mods`）
 - `使用说明-中英.txt`：中英文使用说明
 - `技术说明.txt`：程序结构、26.4.1 关键 API 事实、数据格式、构建方式、双加载器差异
 - `源码-source\`：完整工程（Fabric 根工程 + `neoforge\` 模块，共享同一份源码）
@@ -203,6 +203,14 @@ Fabric 侧**没有**等价钩子（已逐个扫描全部 fabric-api jar 确认�
   - 交付打包：`tools\package.ps1`
   （构建脚本会固定 JDK 25 与工程内的 GRADLE_USER_HOME，可离线构建）
 
+
+## 附：1.1.4 改了什么
+
+1. **左上角 HUD 默认关闭**。效果等同于在设置里把「左上角 HUD 面板」拨到关，
+   只影响"没有 config 时的默认值"；已有 `client.json` 里显式写了 `"hud": true` 的会保持原样，
+   需要的话在设置界面（V）里手动打开或改配置。
+2. 适用于 Minecraft 26.4.1 及以后的版本（本次仍在 26.4.1 上构建、两个加载器同步）。
+3. 旧版本（26.4）的 1.1.2 jar 不受影响；如要用新默认值，请装 1.1.4 进入 26.4.1。
 
 ## 附：1.1.3 改了什么
 

@@ -46,8 +46,10 @@ StreamCodec<? super RegistryFriendlyByteBuf,T>，一份写法编不过另一份�
    Fabric : HudElement#extractRenderState(GuiGraphicsExtractor)
             每帧插值改由 HudElement#update(DeltaTracker) 承载（默认空实现）
             挂载仍走 HudElementRegistry.addLast(Identifier, HudElement)
-   NeoForge: RegisterGuiLayersEvent 的图层回调同样是
-            render(GuiGraphicsExtractor)，不再带 DeltaTracker。
+   NeoForge: 26.4 用 RegisterGuiLayersEvent + VanillaGuiLayers，
+             26.4.1 改名为 RegisterHudLayersEvent + VanillaHudLayers
+             （图层回调仍是 render(GuiGraphicsExtractor)，不再带 DeltaTracker）。
+   HUD 面板默认关闭（1.1.4 起），在设置界面（V）里可打开。
 
 3. 构建坐标（本机实测可用）
    Fabric   : minecraft 26.4.1 / loader 0.20.1 / fabric-api 0.170.0+26.4.1

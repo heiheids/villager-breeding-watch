@@ -2,7 +2,7 @@
 适用环境：Minecraft 26.4.1 · JDK 25 · Gradle 9.9.3
   Fabric 支：Fabric loader 0.20.1 · Fabric API 0.170.0+26.4.1 · Loom 1.20.1
   NeoForge 支：NeoForge 26.4.1.3-beta · ModDevGradle 2.0.148
-统一版本号：1.1.3
+统一版本号：1.1.4
 
 ## 一、设计原则
 1. 模块化，禁止单页面海量代码。一个包一类职责，任何单个文件不承载两件事：
@@ -25,7 +25,7 @@
 | 项目 | Fabric 26.4.1 | NeoForge 26.4.1 | NeoForge 1.21.1 |
 |---|---|---|---|
 | 工程目录 | 根工程 `src/` | `neoforge/`（shared 源集 + 9 个胶水文件） | 历史分支，本仓库未收录 |
-| 产物 | `...-fabric-26.4.1-1.1.3.jar` | `...-neoforge-26.4.1-1.1.3.jar` | — |
+| 产物 | `...-fabric-26.4.1-1.1.4.jar` | `...-neoforge-26.4.1-1.1.4.jar` | — |
 | 包名 | `com.heishandashu` | 同 Fabric | `com.vbw` |
 | 构建插件 | `fabric-loom` 1.20.1 | `moddev` 2.0.148 | `moddev` 2.0.148 |
 | 编译目标 | Fabric API 0.170.0+26.4.1 | NeoForge 26.4.1.3-beta | NeoForge 21.1.256 |

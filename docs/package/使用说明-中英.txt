@@ -60,13 +60,15 @@ per villager and shows the result in-game:
 三、按键 / Key bindings
 ----------------------------------------------------------------
 【中文】（可在 选项 -> 控制 -> 按键绑定 里改）
-  V  设置界面（总开关、半径、刷新间隔、语言、各种显示开关）
+  V  设置界面（总开关、半径、刷新间隔、语言、各种显示开关；
+     左上角 HUD 面板默认关闭，需要在设置里手动打开）
   B  统计界面（总览 / 失败排行 / 村民明细）
   N  一键总开关
   鼠标右键村民  打开该村民的繁殖详情
 
 【English】(remappable in Options -> Controls -> Key Binds)
-  V  Settings screen (master switch, radius, interval, language, toggles)
+  V  Settings screen (master switch, radius, interval, language, toggles;
+     the top-left HUD panel is OFF by default—enable it in the settings)
   B  Statistics screen (overview / failures / villagers)
   N  Master switch toggle
   Right-click a villager  Open that villager's detail screen

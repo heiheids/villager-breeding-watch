@@ -35,12 +35,12 @@ Minecraft **26.4.1** · Fabric + NeoForge 双加载器 · 中英双语
 
 ## 安装
 
-模组有**两个加载器版本**，功能一致、版本号统一为 `1.1.3`，按你用的加载器选一个装：
+模组有**两个加载器版本**，功能一致、版本号统一为 `1.1.4`，按你用的加载器选一个装：
 
 | 文件 | 加载器 | 依赖 |
 |---|---|---|
-| `villager-breeding-watch-fabric-26.4.1-1.1.3.jar` | Fabric | Fabric Loader 0.20.1+ / Fabric API（26.4.1 任一版本） |
-| `villager-breeding-watch-neoforge-26.4.1-1.1.3.jar` | NeoForge | NeoForge 26.4.1.3-beta+（26.4.1.3-beta 实测） |
+| `villager-breeding-watch-fabric-26.4.1-1.1.4.jar` | Fabric | Fabric Loader 0.20.1+ / Fabric API（26.4.1 任一版本） |
+| `villager-breeding-watch-neoforge-26.4.1-1.1.4.jar` | NeoForge | NeoForge 26.4.1.3-beta+（26.4.1.3-beta 实测） |
 
 1. 按加载器选对应的 jar，放进 `mods/`
 2. 需要 **Java 25**
