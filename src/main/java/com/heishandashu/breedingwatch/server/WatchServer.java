@@ -48,7 +48,7 @@ public final class WatchServer {
     public record Prefs(boolean enabled, int radius, int interval, boolean allLines, boolean allTags,
                         boolean rightClick, String lang) {
         public static final Prefs DEFAULT =
-                new Prefs(false, 48, 10, false, false, true, null);
+                new Prefs(false, 48, 10, false, false, false, null);
 
         /**
          * 是否需要为这个玩家扫描。

@@ -25,11 +25,11 @@ public final class ClientSettings {
      */
     public boolean enabled = false;
     /** 头顶名牌：村民头上显示 #编号 + ♥/✕ + 缺什么。 */
-    public boolean nametags = true;
+    public boolean nametags = false;
     /** 村民 -> 床 的彩色射线。 */
-    public boolean bedLines = true;
+    public boolean bedLines = false;
     /** 射线穿透方块显示。 */
-    public boolean seeThrough = true;
+    public boolean seeThrough = false;
     /**
      * 左上角 HUD 面板。
      *
@@ -42,7 +42,7 @@ public final class ClientSettings {
     /** 常开所有头顶信息（不限半径）。 */
     public boolean allTags = false;
     /** 右键村民打开详情页 / 交易界面按钮。关掉后右键完全不响应。 */
-    public boolean rightClick = true;
+    public boolean rightClick = false;
     /** 留空 = 跟随游戏语言；也可手动指定语言代码（如 en_us）。 */
     public String language = "";
     /** 扫描半径（格）。 */
